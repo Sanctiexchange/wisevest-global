@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Download } from 'lucide-react'
 import { useStore } from '../store'
 import { admin, ApiError } from '../api'
 import { downloadCsv, money, parseAmount, today } from '../lib/format'
 import { DUAL_APPROVAL_THRESHOLD, type Category, type KycDocuments, type NewProject, type Project } from '../lib/types'
 import { Button, Empty, Field, Modal, PageTitle, Progress, Tag, useToast } from '../components/ui'
+import { FundingBarChart } from '../components/charts'
 
 type Ask = { title: string; text: string; reason?: boolean; run: (reason: string) => Promise<void> } | null
 
@@ -87,16 +89,26 @@ export function AdminOverview() {
     ['Projects open', s.projects.filter((p) => p.status === 'Open').length],
   ] as const
   const big = s.withdrawals.filter((w) => w.status !== 'approved' && w.status !== 'rejected' && w.amount > DUAL_APPROVAL_THRESHOLD).length
+  const chartData = s.projects
+    .filter((p) => p.status !== 'Draft')
+    .slice(0, 6)
+    .map((p) => ({ name: p.name.split(' ').slice(0, 2).join(' '), funded: p.raisedPct }))
   return (
     <>
-      <PageTitle title="Overview" sub="Operational queues and recorded administrative actions." />
-      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">{stats.map(([k, v]) => <div key={k} className="card"><div className="text-xs uppercase tracking-wider text-muted">{k}</div><div className="mt-1 font-head text-3xl font-bold">{v}</div></div>)}</div>
-      <div className="card mt-4">
-        <h2 className="mb-1 text-lg font-bold">Needs attention</h2>
-        {stats[0][1] > 0 && <Row actions={<Link to="/admin/kyc" className="rounded-full border border-line px-4 py-2 text-sm">Open queue</Link>}><b>{stats[0][1]} identity checks waiting</b><div className="fine">Review submitted documents and record a decision.</div></Row>}
-        {big > 0 && <Row actions={<Link to="/admin/withdrawals" className="rounded-full border border-line px-4 py-2 text-sm">Review</Link>}><b>{big} large withdrawal needs dual approval</b><div className="fine">Over {money(DUAL_APPROVAL_THRESHOLD)}.</div></Row>}
-        {stats[2][1] > 0 && <Row actions={<Link to="/admin/deposits" className="rounded-full border border-line px-4 py-2 text-sm">Review</Link>}><b>{stats[2][1]} deposit requests awaiting review</b><div className="fine">Verify receipts independently; verification adds test balance only.</div></Row>}
-        {stats[0][1] + stats[2][1] + big === 0 && <Empty>Nothing waiting. All caught up.</Empty>}
+      <PageTitle title="Overview" sub="Operational queues, funding telemetry, and recorded administrative actions." />
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">{stats.map(([k, v]) => <div key={k} className="card"><div className="text-xs uppercase tracking-wider text-muted">{k}</div><div className="mt-1 font-head text-3xl font-bold tabular-nums">{v}</div></div>)}</div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+        <div className="card">
+          <h2 className="mb-1 text-lg font-bold">Needs attention</h2>
+          {stats[0][1] > 0 && <Row actions={<Link to="/admin/kyc" className="rounded-full border border-line px-4 py-2 text-sm hover:border-neon">Open queue</Link>}><b>{stats[0][1]} identity checks waiting</b><div className="fine">Review submitted documents and record a decision.</div></Row>}
+          {big > 0 && <Row actions={<Link to="/admin/withdrawals" className="rounded-full border border-line px-4 py-2 text-sm hover:border-neon">Review</Link>}><b>{big} large withdrawal needs dual approval</b><div className="fine">Over {money(DUAL_APPROVAL_THRESHOLD)}.</div></Row>}
+          {stats[2][1] > 0 && <Row actions={<Link to="/admin/deposits" className="rounded-full border border-line px-4 py-2 text-sm hover:border-neon">Review</Link>}><b>{stats[2][1]} deposit requests awaiting review</b><div className="fine">Verify receipts independently; verification adds test balance only.</div></Row>}
+          {stats[0][1] + stats[2][1] + big === 0 && <Empty>Nothing waiting. All caught up.</Empty>}
+        </div>
+        <div className="card">
+          <h2 className="mb-2 text-lg font-bold">Offering funding progress</h2>
+          {chartData.length > 0 ? <FundingBarChart data={chartData} /> : <Empty>No published offerings yet.</Empty>}
+        </div>
       </div>
     </>
   )
@@ -659,7 +671,7 @@ export function AdminAudit() {
           <PageTitle title="Audit log" sub="Entries cannot be edited or deleted from this screen." />
         </div>
         <Button type="button" variant="ghost" className="!px-4 !py-2 text-sm" disabled={filteredAudit.length === 0} onClick={exportAudit}>
-          <span aria-hidden>↓</span> Export CSV
+          <Download className="h-4 w-4" aria-hidden="true" /> Export CSV
         </Button>
       </div>
       <div className="mb-3 flex flex-wrap gap-2">
