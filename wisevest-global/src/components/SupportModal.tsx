@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CheckCircle2, HelpCircle, Send } from 'lucide-react'
 import { ApiError, support } from '../api'
 import { Button, Field, Modal } from './ui'
 
@@ -46,26 +47,27 @@ export default function SupportModal() {
         type="button"
         aria-label="Help and support"
         onClick={() => setOpen(true)}
-        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-5 z-[80] grid h-12 w-12 place-items-center rounded-full bg-[#BBEC04] text-[#0B3D3B] shadow-lg transition hover:scale-105 md:bottom-6"
+        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-5 z-[80] flex h-12 items-center gap-2 rounded-full bg-lime px-4 font-semibold text-emerald shadow-elevated transition hover:scale-105 md:bottom-6"
       >
-        <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <path d="M25.5 3.645H10.5C6 3.645 3 6.645 3 11.145v9c0 4.5 3 7.5 7.5 7.5h6l6.675 4.44c.99.66 2.325-.045 2.325-1.245v-3.195c4.5 0 7.5-3 7.5-7.5v-9c0-4.5-3-7.5-7.5-7.5ZM23.25 16.875h-10.5a1.125 1.125 0 0 1 0-2.25h10.5a1.125 1.125 0 0 1 0 2.25Z" fill="currentColor" />
-        </svg>
+        <HelpCircle className="h-5 w-5" aria-hidden="true" />
+        <span className="hidden text-sm sm:inline">Support</span>
       </button>
 
       <Modal open={open} onClose={close}>
         {requestId ? (
           <div className="text-center">
-            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-neon text-2xl text-white">✓</div>
+            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-neon text-white">
+              <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+            </div>
             <h2 className="text-xl font-bold">Request submitted</h2>
-            <p className="mt-2 text-sm text-muted">Your message has been saved in this demo.</p>
-            <p className="mt-2 text-xs text-muted">Reference: {requestId}</p>
+            <p className="mt-2 text-sm text-muted">Your message has been logged in your support history.</p>
+            <p className="mt-2 font-mono text-xs text-muted">Reference: {requestId}</p>
             <Button block onClick={close}>Done</Button>
           </div>
         ) : (
           <>
             <h2 className="text-xl font-bold">Help &amp; Support</h2>
-            <p className="mt-1 text-sm text-muted">Tell us what you need help with and our support team will follow up.</p>
+            <p className="mt-1 text-sm text-muted">Tell us what you need help with and our investor operations team will follow up.</p>
             <form className="mt-2" onSubmit={(event) => { void submit(event) }}>
               <Field label="Topic" htmlFor="support-topic">
                 <select
@@ -94,9 +96,12 @@ export default function SupportModal() {
               <div className="fine text-right">{message.length}/1000</div>
               <div className="mt-3 flex justify-end gap-2">
                 <Button type="button" variant="ghost" className="!px-4 !py-2 text-sm" onClick={close}>Cancel</Button>
-                <Button type="submit" className="!px-4 !py-2 text-sm" loading={busy}>Send request</Button>
+                <Button type="submit" className="!px-4 !py-2 text-sm" loading={busy}>
+                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  Send request
+                </Button>
               </div>
-              <p className="mt-3 fine">Demo mode: requests are saved locally and are not sent to a support team.</p>
+              <p className="fine mt-3">Prototype mode: requests are stored locally and are not dispatched externally.</p>
             </form>
           </>
         )}
