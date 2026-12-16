@@ -272,8 +272,8 @@ function SupabaseRegister() {
             <PasswordInput id="signup-password" autoComplete="new-password" value={password} onChange={setPassword} placeholder="At least 10 characters" />
           </Field>
           <Check checked={acceptedTerms} onChange={setAcceptedTerms}>
-            I agree to the <Link to="/legal#terms" className="font-medium text-neon underline">Terms of Service</Link> and{' '}
-            <Link to="/legal#privacy" className="font-medium text-neon underline">Privacy Policy</Link>.
+            I agree to the <Link to="/legal#terms" target="_blank" rel="noopener noreferrer" className="font-medium text-neon underline">Terms of Service</Link> and{' '}
+            <Link to="/legal#privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-neon underline">Privacy Policy</Link>.
           </Check>
           {error && <p className="err" role="alert">{error}</p>}
           <Button type="submit" block loading={busy}>Create account</Button>
@@ -381,8 +381,8 @@ function DemoRegister() {
             <PasswordInput id="pw2" autoComplete="new-password" value={f.pw2} onChange={(v) => set('pw2', v)} />
           </Field>
           <Check checked={f.terms} onChange={(v) => set('terms', v)}>
-            I agree to the <Link to="/legal#terms" className="font-medium text-neon underline">Terms of Service</Link> and{' '}
-            <Link to="/legal#privacy" className="font-medium text-neon underline">Privacy Policy</Link>.
+            I agree to the <Link to="/legal#terms" target="_blank" rel="noopener noreferrer" className="font-medium text-neon underline">Terms of Service</Link> and{' '}
+            <Link to="/legal#privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-neon underline">Privacy Policy</Link>.
           </Check>
           <div className="err">{errs.terms}</div>
         </>
