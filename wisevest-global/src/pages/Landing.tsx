@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -16,6 +16,9 @@ import {
   Zap,
 } from 'lucide-react'
 import { money, signed } from '../lib/format'
+import { publicProjects } from '../api'
+import { isSupabaseConfigured } from '../lib/supabase'
+import type { Project } from '../lib/types'
 import { useStore } from '../store'
 import { CategoryIcon, Progress, Segmented, Tag, cx, riskTone } from '../components/ui'
 import { ProjectionChart } from '../components/charts'
@@ -268,7 +271,26 @@ function Calculator() {
 
 export default function Landing() {
   const user = useStore((s) => s.user)
-  const projects = useStore((s) => s.projects)
+  const storedProjects = useStore((s) => s.projects)
+  const [liveProjects, setLiveProjects] = useState<Project[] | null>(null)
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return
+    let active = true
+    void publicProjects
+      .list()
+      .then((list) => {
+        if (active) setLiveProjects(list)
+      })
+      .catch(() => {
+        if (active) setLiveProjects([])
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const projects = isSupabaseConfigured ? (liveProjects ?? []) : storedProjects
   const featured = projects.filter((p) => p.status === 'Open').slice(0, 3)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
 

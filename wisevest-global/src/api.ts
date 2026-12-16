@@ -574,38 +574,55 @@ export const wallet = {
     }))
     const transactions: Tx[] = [
       ...deposits.filter((deposit) => deposit.status !== 'verified').map((deposit) => ({
-        id: deposit.id,
-        date: deposit.createdAt?.slice(0, 10) ?? today(),
-        type: 'Deposit' as const,
-        detail: deposit.method,
-        amount: deposit.amount,
-        status: deposit.status === 'verified' ? 'Completed' as const : deposit.status === 'rejected' ? 'Rejected' as const : 'Pending' as const,
+        createdAt: deposit.createdAt ?? '',
+        tx: {
+          id: deposit.id,
+          date: deposit.createdAt?.slice(0, 10) ?? today(),
+          type: 'Deposit' as const,
+          detail: deposit.method,
+          amount: deposit.amount,
+          status: deposit.status === 'verified' ? 'Completed' as const : deposit.status === 'rejected' ? 'Rejected' as const : 'Pending' as const,
+        },
       })),
       ...withdrawals.map((withdrawal) => ({
-        id: withdrawal.id,
-        date: withdrawal.createdAt?.slice(0, 10) ?? today(),
-        type: 'Withdrawal' as const,
-        detail: withdrawal.method,
-        amount: -withdrawal.amount,
-        status: withdrawal.status === 'approved' ? 'Completed' as const : withdrawal.status === 'rejected' ? 'Rejected' as const : 'Pending' as const,
+        createdAt: withdrawal.createdAt ?? '',
+        tx: {
+          id: withdrawal.id,
+          date: withdrawal.createdAt?.slice(0, 10) ?? today(),
+          type: 'Withdrawal' as const,
+          detail: withdrawal.method,
+          amount: -withdrawal.amount,
+          status: withdrawal.status === 'approved' ? 'Completed' as const : withdrawal.status === 'rejected' ? 'Rejected' as const : 'Pending' as const,
+        },
       })),
       ...credits.map((credit) => ({
-        id: credit.id,
-        date: credit.created_at.slice(0, 10),
-        type: 'Adjustment' as const,
-        detail: `Admin test credit — ${credit.reason.replace(/simulated/gi, 'test')}`,
-        amount: Number(credit.amount),
-        status: 'Completed' as const,
+        createdAt: credit.created_at,
+        tx: {
+          id: credit.id,
+          date: credit.created_at.slice(0, 10),
+          type: 'Adjustment' as const,
+          detail: `Admin test credit — ${credit.reason.replace(/simulated/gi, 'test')}`,
+          amount: Number(credit.amount),
+          status: 'Completed' as const,
+        },
       })),
       ...investmentRows.map((investment) => ({
-        id: investment.id,
-        date: investment.created_at.slice(0, 10),
-        type: 'Investment' as const,
-        detail: portfolioProjectsById.get(investment.project_id)?.name ?? investment.project_id,
-        amount: -Number(investment.amount),
-        status: 'Completed' as const,
+        createdAt: investment.created_at,
+        tx: {
+          id: investment.id,
+          date: investment.created_at.slice(0, 10),
+          type: 'Investment' as const,
+          detail: portfolioProjectsById.get(investment.project_id)?.name ?? investment.project_id,
+          amount: -Number(investment.amount),
+          status: 'Completed' as const,
+        },
       })),
-    ].sort((a, b) => b.date.localeCompare(a.date))
+    ]
+      .sort((a, b) => {
+        const diff = (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)
+        return diff !== 0 ? diff : b.createdAt.localeCompare(a.createdAt)
+      })
+      .map(({ tx }) => tx)
     const balance = balanceResult.data ? Number(balanceResult.data.balance) : 0
     set((state) => ({
       deposits,
